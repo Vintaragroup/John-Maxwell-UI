@@ -1,0 +1,35 @@
+@import '../../../../src/index.css';
+
+/* App-wide layout fixes and mobile polish */
+
+/* Prevent horizontal scrolling across the app */
+html, body, #root {
+	width: 100%;
+	max-width: 100vw;
+	overflow-x: hidden;
+	position: relative;
+	height: 100%;
+}
+
+/* Limit gestures to vertical panning; avoid sideways drag on mobile */
+body {
+	overscroll-behavior-x: none;
+	touch-action: pan-y;
+}
+
+/* Safe-area helper for iOS bottom inset (Home indicator) */
+:root {
+	--safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Add enough bottom padding for fixed BottomTabBar + safe-area */
+.pb-bottom-nav {
+	/* Match BottomTabBar outer height (h-[100px]) */
+	padding-bottom: calc(100px + var(--safe-area-bottom));
+}
+
+/* Add safe-area padding on the fixed bottom nav itself */
+.bottom-nav {
+	padding-bottom: var(--safe-area-bottom);
+}
+

@@ -1,0 +1,27 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile
+    image: ghcr.io/your-org/jm-api:dev
+    env_file:
+      - ./.env
+    ports:
+      - "8080:8080"
+    profiles: ["dev", "staging"]
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+    image: ghcr.io/your-org/jm-web:dev
+    environment:
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://localhost:8080}
+      - VITE_SSE_BASE_URL=${VITE_SSE_BASE_URL:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    profiles: ["dev", "staging"]

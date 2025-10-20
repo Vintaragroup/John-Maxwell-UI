@@ -1,0 +1,49 @@
+version: '3.9'
+
+services:
+  proxy:
+    image: caddy:2.8-alpine
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - SITE_HOST=${LAN_HOST:-localhost}
+    ports:
+      - "8443:443"
+      - "8082:8082"
+    depends_on:
+      - web
+      - api
+    profiles: ["staging"]
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile
+    image: ghcr.io/your-org/jm-api:staging
+    env_file:
+      - ./.env
+    ports:
+      - "8081:8080"
+    profiles: ["staging"]
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://${LAN_HOST:-localhost}:8443}
+        VITE_SSE_BASE_URL: ${VITE_SSE_BASE_URL:-https://${LAN_HOST:-localhost}:8443}
+    image: ghcr.io/your-org/jm-web:staging
+    environment:
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL:-https://${LAN_HOST:-localhost}:8443}
+      - VITE_SSE_BASE_URL=${VITE_SSE_BASE_URL:-https://${LAN_HOST:-localhost}:8443}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    profiles: ["staging"]
+
+volumes:
+  caddy_data:
+  caddy_config:

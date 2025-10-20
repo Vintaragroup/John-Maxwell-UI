@@ -1,0 +1,35 @@
+{
+    auto_https disable_redirects
+    debug
+}
+
+# SITE_HOST is the DNS name you will use (default: localhost)
+# For LAN testing on iPhone, set LAN_HOST to something like 192.168.1.10.sslip.io
+# and export LAN_HOST before running compose. Caddy will issue an internal TLS cert.
+{$SITE_HOST:localhost}, localhost {
+    tls internal
+    encode gzip
+
+    # Proxy API under /api/* and strip the prefix so /api/health -> /health
+    handle_path /api/* {
+        reverse_proxy api:8080
+    }
+
+    # All other routes go to the web app
+    handle {
+        reverse_proxy web:3000
+    }
+}
+
+# HTTP fallback listener (no TLS) for tunneling tools like ngrok
+:8082 {
+    encode gzip
+
+    handle_path /api/* {
+        reverse_proxy api:8080
+    }
+
+    handle {
+        reverse_proxy web:3000
+    }
+}
